@@ -47,3 +47,24 @@ void buffer_free(Buffer *buf){
     buf->capacity=0;
     
 }
+
+int buffer_line_count(const Buffer *buf){
+    if(buf==NULL){
+        return 0;
+    }
+    return buf->count;
+}
+
+int buffer_line_length(const Buffer *buf, int row){
+    if(buf==NULL || row < 0 || row >= buf->count){
+        return -1;
+    }
+    return buf->lines[row].length;
+}
+
+const char *buffer_line_text(const Buffer *buf, int row){
+    if(buf==NULL || row < 0 || row >= buf->count){
+        return NULL;
+    }
+    return buf->lines[row].text;
+}
