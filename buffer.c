@@ -56,15 +56,15 @@ int buffer_line_count(const Buffer *buf){
 }
 
 int buffer_line_length(const Buffer *buf, int row){
-    if(buf==NULL || row < 0 || row >= buf->count){
-        return -1;
+    if(buf==NULL || buf->lines == NULL ||row < 0 || row >= buf->count){
+        return 0;
     }
     return buf->lines[row].length;
 }
 
 const char *buffer_line_text(const Buffer *buf, int row){
-    if(buf==NULL || row < 0 || row >= buf->count){
-        return NULL;
+    if(buf==NULL || buf->lines == NULL ||row < 0 || row >= buf->count){
+        return "";
     }
     return buf->lines[row].text;
 }
@@ -149,3 +149,84 @@ bool buffer_split_line(Buffer *buf, int row, int col){
     buf->count++;
     return true;
 }
+
+
+bool buffer_join_with_next(Buffer *buf, int row){
+    if(buf == NULL|| buf->lines == NULL || row<0 || row+1 >=buf->count){
+        return false;
+    }
+    Line *line = &buf->lines[row];
+    int needed=buf->lines[row+1].length + line->length +1;
+    int new_capacity;
+    if(line->capacity < needed){
+        new_capacity=(line->capacity)? line->capacity*2:16;
+        while( new_capacity< needed){
+            new_capacity*=2;
+        }
+        char *tmp =realloc(line->text,(size_t)(new_capacity));
+        if(tmp ==NULL){
+            return false;
+        }
+        line->text= tmp;
+        line->capacity=new_capacity;
+        
+    }
+    memmove(line->text + line->length , buf->lines[row+1].text , (size_t)(buf->lines[row+1].length)+1);
+    free(buf->lines[row+1].text);
+    memmove(&buf->lines[row+1],&buf->lines[row+2],(size_t)((buf->count - (row+2) )*sizeof(Line)));
+    line->length = needed-1;
+    buf->count --;
+    return true;
+}    
+
+bool buffer_insert_empty_line(Buffer *buf, int row){
+    if(buf == NULL|| buf->lines == NULL || row<0 || row > buf->count){
+        return false;
+    }
+    int needed = buf->count+1;
+    int new_capacity;
+    if(buf->capacity < needed){
+        new_capacity=(buf->capacity)? buf->capacity*2:16;
+        while( new_capacity< needed){
+            new_capacity*=2;
+        }
+        Line *tmp;
+        tmp = realloc(buf->lines,(size_t)(new_capacity*sizeof(Line)));
+        if(tmp == NULL){
+            return false;
+        }
+        buf->lines=tmp;
+        buf->capacity =new_capacity;
+    }
+    
+    char *text_tmp = malloc(16);
+    if(text_tmp == NULL){
+        return false;    
+    } 
+    
+    memmove(&buf->lines[row+1],&buf->lines[row],(size_t)((buf->count-row)*sizeof(Line)));
+    buf->lines[row].text = text_tmp;
+    buf->lines[row].text[0]='\0';
+    buf->lines[row].length=0;
+    buf->lines[row].capacity=16;
+    buf->count++;
+    return true;
+}
+
+bool buffer_delete_line(Buffer *buf, int row){
+    if(buf == NULL|| buf->lines == NULL || row<0 || row >=buf->count){
+        return false;
+    }
+    if(buf->count == 1){
+        buf->lines[0].text[0] = '\0';
+        buf->lines[0].length = 0;
+        return true;
+    }
+    free(buf->lines[row].text);
+    memmove(&buf->lines[row],&buf->lines[row+1],(size_t)((buf->count - row - 1)*sizeof(Line)));
+    buf->count--;
+    return true;
+
+}
+
+bool buffer_set_line(Buffer *buf, int row, const char *text, int length);
