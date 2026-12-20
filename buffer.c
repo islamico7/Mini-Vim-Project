@@ -106,3 +106,46 @@ bool buffer_delete_char(Buffer *buf, int row, int col){
     return true;
 
 }
+
+
+bool buffer_split_line(Buffer *buf, int row, int col){
+    if(buf == NULL|| buf->lines == NULL || row<0 || row>=buf->count || col<0 || col>buf->lines[row].length){
+        return false;
+    }
+
+    int new_cap =(buf->capacity)? buf->capacity*2 : 4;
+    if(buf->count==buf->capacity){
+        Line *tmp=realloc(buf->lines,(size_t)(new_cap)*sizeof(Line));
+        if(tmp ==NULL){
+            return false;
+        }
+        buf->capacity=new_cap;
+        buf->lines=tmp;
+    }
+    int tail_len = buf->lines[row].length - col;
+    int new_text_cap = (tail_len + 1 < 16) ? 16 : tail_len + 1;
+
+    char *new_text=malloc((size_t)new_text_cap);
+    if(new_text ==NULL){
+        return false;
+    }
+    
+    //move the next rows one step down
+    memmove(&buf->lines[row+2],&buf->lines[row+1],(size_t)((buf->count-row-1)*sizeof(Line)));
+
+
+    Line *cur  = &buf->lines[row];
+    Line *next = &buf->lines[row + 1];
+    memmove(new_text,cur->text+col,(size_t)tail_len);
+    new_text[tail_len] = '\0';
+    
+    next->text = new_text;
+    next->length = tail_len;
+    next->capacity = new_text_cap;
+    
+    cur->text[col] = '\0';
+    cur->length = col;
+
+    buf->count++;
+    return true;
+}
