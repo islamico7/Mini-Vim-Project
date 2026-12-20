@@ -22,6 +22,12 @@ int cursor_max_col(const Buffer *buf, int row, Mode mode)
         return 0;
 }
 
+void cursor_set_col(Cursor *cur, int col)
+{
+    cur->col = col;
+    cur->desired_col = col;
+}
+
 void cursor_clamp(Cursor *cur, const Buffer *buf, Mode mode)
 {
 
