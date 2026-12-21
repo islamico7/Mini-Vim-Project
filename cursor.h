@@ -6,6 +6,8 @@
 
 int cursor_max_col(const Buffer *buf,int row,Mode mode);//return the maximum col for the cursor
 
+void cursor_set_col(Cursor *cur, int col);
+
 void cursor_clamp(Cursor *cur, const Buffer *buf, Mode mode);
 
 
