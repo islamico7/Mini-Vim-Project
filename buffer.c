@@ -229,4 +229,92 @@ bool buffer_delete_line(Buffer *buf, int row){
 
 }
 
-bool buffer_set_line(Buffer *buf, int row, const char *text, int length);
+bool buffer_set_line(Buffer *buf, int row, const char *text, int length){
+    if(buf == NULL|| buf->lines == NULL || row<0 || row >=buf->count || length <0 || text == NULL){
+        return false;
+    }
+    int new_capacity;
+    int needed = length+1;
+    if(buf->lines[row].capacity < needed){
+        new_capacity=(buf->lines[row].capacity)? buf->lines[row].capacity*2:16;
+        while( new_capacity< needed){
+            new_capacity*=2;
+        }
+        char *tmp =realloc(buf->lines[row].text,(size_t)new_capacity);
+        if(tmp == NULL){
+            return false;    
+        }
+        buf->lines[row].text=tmp;
+        buf->lines[row].capacity =new_capacity ;
+    }
+    memcpy(buf->lines[row].text,text,(size_t)(length));
+    buf->lines[row].text[length]='\0';
+    buf->lines[row].length =length;
+    return true;
+}
+
+bool buffer_append_line(Buffer *buf, const char *text, int length){
+    if(buf == NULL|| buf->lines == NULL || length <0 || text == NULL){
+        return false;
+    }
+    
+    
+    if(buf->count == buf->capacity){
+        int new_capacity = (buf->capacity)? buf->capacity * 2 : 4;
+        Line *tmp;
+        tmp = realloc(buf->lines,(size_t)(new_capacity*sizeof(Line)));
+        if(tmp == NULL){
+            return false;    
+        }
+        buf->lines = tmp;
+        buf->capacity=new_capacity;
+    }
+    
+    int text_cap = (length + 1 < 16) ? 16 : length + 1;
+    char *text_tmp = malloc((size_t)text_cap);
+    if(text_tmp == NULL){
+        return false;    
+    }
+    buf->lines[buf->count].text=text_tmp;
+    
+    memcpy(buf->lines[buf->count].text,text,(size_t)(length));
+    buf->lines[buf->count].capacity = text_cap;
+    buf->lines[buf->count].text[length]='\0';
+    buf->lines[buf->count].length=length;
+    buf->count++;
+    return true;
+}
+
+
+bool buffer_clone(const Buffer *src, Buffer *dst){
+    if(src == NULL || src->lines == NULL || dst == NULL){
+        return false;
+    }
+    int count_lines = (src->count)? src->count:1;
+    Line *tmp;
+    tmp = malloc((size_t)(count_lines*sizeof(Line)));
+    if(tmp == NULL){
+            return false;    
+    }
+    dst->lines =tmp;
+    
+    for(int i=0;i<(src->count);i++){
+        int text_cap = src->lines[i].length+1;
+        char *text_tmp = malloc((size_t)text_cap);
+        if(text_tmp == NULL){
+            for(int j=0 ;j<i;j++){
+                free(dst->lines[j].text);
+            }
+            free(dst->lines);
+            return false;    
+        }
+        dst->lines[i].text =text_tmp;
+        dst->lines[i].length=src->lines[i].length;
+        dst->lines[i].capacity = text_cap;
+        memcpy(dst->lines[i].text,src->lines[i].text,(size_t)(src->lines[i].length));
+        dst->lines[i].text[src->lines[i].length]='\0';
+    }
+    dst->capacity = count_lines;
+    dst->count=src->count;
+    return true;
+}
