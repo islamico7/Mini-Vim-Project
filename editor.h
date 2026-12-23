@@ -1,9 +1,3 @@
-/* editor.h -- the whole state of the editor and the key dispatcher.
- * Owner: Member B.
- *
- * One Editor struct is created in main() and a pointer to it is passed to
- * every function that needs it. There are no global variables.
- */
 #ifndef EDITOR_H
 #define EDITOR_H
 

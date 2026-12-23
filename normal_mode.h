@@ -1,4 +1,4 @@
-/* normal_mode.h -- keys in Normal mode. Owner: Member B.
+/* 
  *
  * h j k l   move            x      delete char under cursor
  * dd        delete line     i a    enter Insert mode before / after cursor
