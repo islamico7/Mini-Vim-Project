@@ -3,7 +3,7 @@
 #include <stdio.h>
 #include <errno.h>
 #include<stdbool.h>
-
+#include <limits.h>
 
 const char *file_status_message(FileStatus status){
     switch (status)
@@ -89,6 +89,12 @@ FileStatus file_load(const char *path, Buffer *buf){
         }
         else{
             if(len >= cap){
+                if (cap > INT_MAX / 2) {
+                free(line_buf);
+                fclose(f);
+                buffer_free(&tmp);
+                return FILE_ERR_TOO_LARGE;
+            }
                 cap *=2;
                 char* tmp_text = realloc(line_buf,(size_t)cap);
                 if(tmp_text == NULL){
@@ -121,3 +127,66 @@ FileStatus file_load(const char *path, Buffer *buf){
     return FILE_OK;
 }
 
+FileStatus file_save(const char *path, const Buffer *buf){
+    if(path ==NULL || buf == NULL){
+        return FILE_ERR_WRITE;
+    }
+    char tmp_path[512];
+    int n =snprintf(tmp_path, sizeof tmp_path, "%s.tmp", path); //snprintf return negative when it fails
+    if( n<0 || (size_t)n>=sizeof(tmp_path)){
+        return FILE_ERR_WRITE;
+    }
+    
+    FILE *old = fopen(path, "rb");    
+    if (old != NULL) {                 
+        fclose(old);
+        old = fopen(path, "r+b");       //check if the file is read only
+        if (old == NULL) {
+            return FILE_ERR_WRITE;      
+        }
+        fclose(old);
+    }
+
+    remove(tmp_path);
+    FILE *f = fopen(tmp_path, "wb");  
+    if (f == NULL) {
+        return FILE_ERR_WRITE;          
+    }
+    for(int i=0 ; i< buffer_line_count(buf) ; i++){
+        if(fputs(buffer_line_text(buf, i), f)==EOF){
+            fclose(f);
+            remove(tmp_path);
+            return FILE_ERR_WRITE;
+        }
+        if(fputc('\n', f)==EOF){
+            fclose(f);
+            remove(tmp_path);
+            return FILE_ERR_WRITE;
+        }
+        
+    }
+    if (fclose(f) != 0) {
+        remove(tmp_path);
+        return FILE_ERR_WRITE;
+    }
+    
+    // rename returns 0 when it succeeds
+    if (rename(tmp_path, path) != 0) { 
+        char bak_path[512];
+        snprintf(bak_path, sizeof bak_path, "%s.bak", path);
+        remove(bak_path);
+
+        if (rename(path, bak_path) != 0) {
+            remove(tmp_path);
+            return FILE_ERR_WRITE;
+        }
+        if (rename(tmp_path, path) != 0) {   
+            rename(bak_path, path);          
+            remove(tmp_path);
+            return FILE_ERR_WRITE;
+        }
+        remove(bak_path);
+    }
+
+    return FILE_OK;
+}
