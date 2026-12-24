@@ -1,5 +1,6 @@
 #include "cursor.h"
 
+// cursor max col is the maximum column index at any row
 int cursor_max_col(const Buffer *buf, int row, Mode mode)
 {
     int len = buffer_line_length(buf, row);
@@ -22,12 +23,14 @@ int cursor_max_col(const Buffer *buf, int row, Mode mode)
         return 0;
 }
 
+// cursor desired col is the column index that the cursor wants to be at when moving up or down
 void cursor_set_col(Cursor *cur, int col)
 {
     cur->col = col;
     cur->desired_col = col;
 }
 
+// clamp the cursor position to be within the bounds of the buffer
 void cursor_clamp(Cursor *cur, const Buffer *buf, Mode mode)
 {
 
@@ -94,4 +97,18 @@ void cursor_move_down(Cursor *cur, const Buffer *buf, Mode mode)
             cur->col=max_col;
         }
     }
+}
+
+//bonus functions 0 case: move cursor to the start of the line
+void cursor_move_line_start(Cursor *cur)
+{
+    cur->col = 0;
+    cur->desired_col = 0;
+}
+
+//bonus functions $ case: move cursor to the end of the line
+void cursor_move_line_end(Cursor *cur, const Buffer *buf)
+{
+    cur->col = cursor_max_col(buf, cur->row, MODE_NORMAL);
+    cur->desired_col = CURSOR_END_OF_LINE;
 }

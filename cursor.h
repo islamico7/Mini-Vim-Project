@@ -4,6 +4,8 @@
 #include "editor_types.h"
 #include "buffer.h"
 
+#define CURSOR_END_OF_LINE 1000000 //a large number to represent the end of line
+
 int cursor_max_col(const Buffer *buf,int row,Mode mode);//return the maximum col for the cursor
 
 void cursor_set_col(Cursor *cur, int col);
@@ -18,4 +20,7 @@ void cursor_move_up(Cursor *cur, const Buffer *buf, Mode mode);
 void cursor_move_left(Cursor *cur);
 void cursor_move_right(Cursor *cur, const Buffer *buf, Mode mode);
 
+//bonus functions
+void cursor_move_line_start(Cursor *cur);
+void cursor_move_line_end(Cursor *cur, const Buffer *buf);
 #endif 
