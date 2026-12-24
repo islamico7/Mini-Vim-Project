@@ -89,10 +89,13 @@ void normal_mode_handle_key(Editor *ed, int key) {
 
     switch (key) {
         case 'h': cursor_move_left(&ed->cursor); break;
+        case VIM_KEY_LEFT: cursor_move_left(&ed->cursor); break;
         case 'j': cursor_move_down(&ed->cursor, &ed->buffer, MODE_NORMAL); break;
+        case VIM_KEY_DOWN: cursor_move_down(&ed->cursor, &ed->buffer,MODE_NORMAL);break;
         case 'k': cursor_move_up(&ed->cursor, &ed->buffer, MODE_NORMAL); break;
+        case VIM_KEY_UP :cursor_move_up(&ed->cursor, &ed->buffer, MODE_NORMAL); break;
         case 'l': cursor_move_right(&ed->cursor, &ed->buffer, MODE_NORMAL); break;
-
+        case VIM_KEY_RIGHT:cursor_move_right(&ed->cursor, &ed->buffer, MODE_NORMAL); break;
         case 'i': insert_mode_enter(ed); break;
         case 'a':
             cursor_move_right(&ed->cursor, &ed->buffer, MODE_INSERT);
