@@ -112,3 +112,30 @@ void cursor_move_line_end(Cursor *cur, const Buffer *buf)
     cur->col = cursor_max_col(buf, cur->row, MODE_NORMAL);
     cur->desired_col = CURSOR_END_OF_LINE;
 }
+
+//bonus functions find the first non-blank column in a line
+int cursor_first_non_blank_col(const Buffer *buf, int row)
+{
+    int len = buffer_line_length(buf,row);
+    const char *text = buffer_line_text(buf,row);
+    if (len == 0)
+    {
+        return 0;
+    }
+    for (int i = 0; i < len; i++)
+    {
+        if (text[i] != ' ' && text[i] != '\t')
+        {
+            return i;
+        }
+    }
+    return len-1; 
+}
+
+void cursor_move_to_first_non_blank(Cursor *cur, const Buffer *buf, Mode mode, int row)
+{
+    cur->row = row;
+    cursor_clamp(cur,buf,mode);
+    cur->col = cursor_first_non_blank_col(buf,cur->row);
+    cur->desired_col=cur->col;
+}
