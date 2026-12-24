@@ -21,6 +21,8 @@ void cursor_move_left(Cursor *cur);
 void cursor_move_right(Cursor *cur, const Buffer *buf, Mode mode);
 
 //bonus functions
-void cursor_move_line_start(Cursor *cur);
-void cursor_move_line_end(Cursor *cur, const Buffer *buf);
+void cursor_move_line_start(Cursor *cur);//0
+void cursor_move_line_end(Cursor *cur, const Buffer *buf);//$
+int cursor_first_non_blank_col(const Buffer *buf, int row);
+void cursor_move_to_first_non_blank(Cursor *cur, const Buffer *buf, Mode mode, int row);//gg,G
 #endif 
