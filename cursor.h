@@ -25,4 +25,6 @@ void cursor_move_line_start(Cursor *cur);//0
 void cursor_move_line_end(Cursor *cur, const Buffer *buf);//$
 int cursor_first_non_blank_col(const Buffer *buf, int row);
 void cursor_move_to_first_non_blank(Cursor *cur, const Buffer *buf, Mode mode, int row);//gg,G
+void cursor_move_word_forward(Cursor *cur, const Buffer *buf);//w
+void cursor_move_word_backward(Cursor *cur, const Buffer *buf);//b
 #endif 
