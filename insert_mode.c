@@ -49,11 +49,11 @@ void insert_mode_handle_key(Editor *ed, int key) {
     } else if (key ==VIM_KEY_LEFT){
         cursor_move_left(&ed->cursor);
     } else if (key ==VIM_KEY_DOWN){
-        cursor_move_down(&ed->cursor, &ed->buffer,MODE_NORMAL);
+        cursor_move_down(&ed->cursor, &ed->buffer,MODE_INSERT);
     } else if (key ==VIM_KEY_UP){
-       cursor_move_up(&ed->cursor, &ed->buffer, MODE_NORMAL);
+       cursor_move_up(&ed->cursor, &ed->buffer, MODE_INSERT);
     } else if (key ==VIM_KEY_RIGHT){
-        cursor_move_right(&ed->cursor, &ed->buffer, MODE_NORMAL);
+        cursor_move_right(&ed->cursor, &ed->buffer, MODE_INSERT);
     } 
     
 }
