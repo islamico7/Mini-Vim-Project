@@ -217,3 +217,49 @@ void cursor_move_word_forward(Cursor *cur, const Buffer *buf)
     cur->col = col;
     cur->desired_col = col;
 }
+
+void cursor_move_word_backward(Cursor *cur,const Buffer *buf)
+{
+    int col = cur->col;
+    int row=cur->row;
+    int len = buffer_line_length(buf,row);
+    const char *text=buffer_line_text(buf,row);
+    while (1)
+    {
+        if(col>0)
+        {
+            col--;
+            if(text[col]!=' ')
+            {
+                break;
+            }
+        }
+        else
+        {
+            if(row==0)
+            {
+                break;
+            }
+            row--;
+            len = buffer_line_length(buf,row);
+            text=buffer_line_text(buf,row);
+            if(len==0)
+            {
+                col=0;
+                break;
+            }
+            col=len;
+        }
+    }
+    if(len>0&&char_class(text[col])!=0)
+    {
+        int cls=char_class(text[col]);
+        while(col>0&&(char_class(text[col-1])==cls))
+        {
+            col--;
+        }
+    }
+    cur->row = row;
+    cur->col = col;
+    cur->desired_col = col;
+}
