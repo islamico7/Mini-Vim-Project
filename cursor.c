@@ -139,3 +139,29 @@ void cursor_move_to_first_non_blank(Cursor *cur, const Buffer *buf, Mode mode, i
     cur->col = cursor_first_non_blank_col(buf,cur->row);
     cur->desired_col=cur->col;
 }
+
+static int char_class(char c)
+{
+    if(c==' ')
+    {
+        return 0;
+    }
+    else if(c>='a' && c<='z')
+    {
+        return 1;
+    }
+    else if(c>='A' && c<='Z')
+    {
+        return 1;
+    }
+    else if(c>='0' && c<='9')
+    {
+        return 1;
+    }
+    else if(c=='_')
+    {
+        return 1;
+    }
+    else return 2;
+
+}
