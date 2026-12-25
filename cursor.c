@@ -165,3 +165,55 @@ static int char_class(char c)
     else return 2;
 
 }
+
+void cursor_move_word_forward(Cursor *cur, const Buffer *buf)
+{
+    int col = cur->col;
+    int row=cur->row;
+    int len = buffer_line_length(buf,row);
+    const char *text=buffer_line_text(buf,row);
+   
+    if(len>0&&char_class(text[col])!=0)
+    {
+         int cls=char_class(text[col]);
+        while (col<len && char_class(text[col])==cls)
+        {
+            col++;  
+        }
+    }
+    while(1)
+    {
+        if(col<len)
+        {
+            if(char_class(text[col])!=0)
+            {
+                break;
+            }
+            col++;
+        }
+        else 
+        {
+            if(row==buffer_line_count(buf)-1)
+            {
+                if(len==0)
+                {
+                    col=0;
+                    break;
+                }
+                col=len-1;
+                break;
+            }
+            row++;
+            col=0;
+            text=buffer_line_text(buf,row);
+            len=buffer_line_length(buf,row);
+            if(len==0)
+            {
+                break;
+            }
+        }
+    }
+    cur->row = row;
+    cur->col = col;
+    cur->desired_col = col;
+}
