@@ -22,6 +22,7 @@ typedef struct {
     bool change_open;                     /* a history snapshot was already taken for this change */
     int scroll_row;                       /* first buffer row on screen (updated by screen.c) */
     bool should_quit;
+    char *yank;
 } Editor;
 
 /* Loads the file (or starts empty if it does not exist). On a file we must
