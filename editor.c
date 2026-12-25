@@ -2,6 +2,7 @@
 
 #include <stdio.h>
 #include <string.h>
+#include <stdlib.h>
 
 #include "command_mode.h"
 #include "file_io.h"
@@ -28,13 +29,13 @@ bool editor_init(Editor *ed, const char *filename) {
         editor_free(ed);
         return false;
     }
-
     return true;
 }
 
 void editor_free(Editor *ed) {
     history_free(&ed->history);
     buffer_free(&ed->buffer);
+    free(ed->yank);
 }
 
 void editor_handle_key(Editor *ed, int key) {
