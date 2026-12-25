@@ -3,6 +3,8 @@
 #include "cursor.h"
 #include "insert_mode.h"
 #include "vim_io.h"
+#include<stdlib.h>
+#include<string.h>
 
 void normal_delete_char(Editor *ed) {
     int row = ed->cursor.row;
@@ -76,12 +78,48 @@ void normal_redo(Editor *ed) {
     }
 }
 
+static void yank_line(Editor *ed){
+    const char *text;
+    text = buffer_line_text(&ed->buffer,ed->cursor.row);
+    char *copy = malloc(ed->buffer.lines[ed->cursor.row].length+1);
+    if(copy ==NULL){
+        editor_set_message(ed, "out of memory");
+        return;
+    }
+    strcpy(copy,text);
+    free(ed->yank);
+    ed->yank =copy;
+}
+
+static void paste_line(Editor *ed){
+    if(ed->yank ==NULL){
+        return;
+    }
+    if (!editor_begin_change(ed)) {
+        editor_set_message(ed, "out of memory");
+        return;
+    }
+    int row = ed->cursor.row + 1;
+    if (!buffer_insert_empty_line(&ed->buffer, row)) {
+        editor_set_message(ed, "out of memory");
+    }
+    else if(!buffer_set_line(&ed->buffer,row,ed->yank,strlen(ed->yank))){
+        buffer_delete_line(&ed->buffer,row);
+        editor_set_message(ed, "out of memory");
+    }
+    else {
+        cursor_move_to_first_non_blank(&ed->cursor, &ed->buffer,ed->mode, row);
+    }
+    editor_end_change(ed);
+}
+
 void normal_mode_handle_key(Editor *ed, int key) {
     editor_set_message(ed, "");
 
     if (ed->pending_key == 'd') {
         ed->pending_key = 0;
         if (key == 'd') {
+            yank_line(ed);
             normal_delete_line(ed);
         }
         return;
@@ -92,6 +130,12 @@ void normal_mode_handle_key(Editor *ed, int key) {
         if (key == 'g'){
             cursor_move_to_first_non_blank(&ed->cursor,&ed->buffer,MODE_NORMAL,0);
         }
+        return;
+    }
+
+    if (ed->pending_key == 'y') {
+        ed->pending_key = 0;
+        if (key == 'y') yank_line(ed);
         return;
     }
     
@@ -125,5 +169,7 @@ void normal_mode_handle_key(Editor *ed, int key) {
         case 'G':cursor_move_to_first_non_blank(&ed->cursor,&ed->buffer, MODE_NORMAL, buffer_line_count(&ed->buffer) - 1);break;
         case 'A':cursor_set_col(&ed->cursor,buffer_line_length(&ed->buffer, ed->cursor.row));insert_mode_enter(ed);break;
         case 'I':cursor_move_to_first_non_blank(&ed->cursor,&ed->buffer, MODE_NORMAL, ed->cursor.row);insert_mode_enter(ed);break;
+        case 'y':ed->pending_key = 'y';break;
+        case 'p':paste_line(ed);break;
     }
 }
