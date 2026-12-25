@@ -165,8 +165,9 @@ void normal_mode_handle_key(Editor *ed, int key) {
         case VIM_KEY_CTRL_R: normal_redo(ed); break;
         case '0':cursor_move_line_start(&ed->cursor);break;
         case '$':cursor_move_line_end(&ed->cursor,&ed->buffer);break;
-        case 'w': cursor_move_word_forward(&ed->cursor, &ed->buffer); break;
-        case 'b': cursor_move_word_backward(&ed->cursor, &ed->buffer); break;
+        case 'w':cursor_move_word_forward(&ed->cursor, &ed->buffer); break;
+        case 'b':cursor_move_word_backward(&ed->cursor, &ed->buffer); break;
+        case '^':cursor_move_to_first_non_blank(&ed->cursor, &ed->buffer, MODE_NORMAL, ed->cursor.row); break;
         case 'g':ed->pending_key = 'g';break;
         case 'G':cursor_move_to_first_non_blank(&ed->cursor,&ed->buffer, MODE_NORMAL, buffer_line_count(&ed->buffer) - 1);break;
         case 'A':cursor_set_col(&ed->cursor,buffer_line_length(&ed->buffer, ed->cursor.row));insert_mode_enter(ed);break;
