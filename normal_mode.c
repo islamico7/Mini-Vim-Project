@@ -35,6 +35,15 @@ void normal_cursor_to_first_nonblank(Editor *ed) {
 }
 
 void normal_delete_line(Editor *ed) {
+    if (buffer_line_count(&ed->buffer) == 1 && buffer_line_length(&ed->buffer,ed->cursor.row) == 0)
+    {
+        return;
+    }
+    if (ed->cursor.col > cursor_first_non_blank_col(&ed->buffer, ed->cursor.row))
+    {
+        cursor_set_col(&ed->cursor,cursor_first_non_blank_col(&ed->buffer, ed->cursor.row));
+    }
+    
     if (editor_begin_change(ed) && buffer_delete_line(&ed->buffer, ed->cursor.row)) {
         normal_cursor_to_first_nonblank(ed);
     } else {
@@ -171,7 +180,7 @@ void normal_mode_handle_key(Editor *ed, int key) {
         case 'g':ed->pending_key = 'g';break;
         case 'G':cursor_move_to_first_non_blank(&ed->cursor,&ed->buffer, MODE_NORMAL, buffer_line_count(&ed->buffer) - 1);break;
         case 'A':cursor_set_col(&ed->cursor,buffer_line_length(&ed->buffer, ed->cursor.row));insert_mode_enter(ed);break;
-        case 'I':cursor_move_to_first_non_blank(&ed->cursor,&ed->buffer, MODE_NORMAL, ed->cursor.row);insert_mode_enter(ed);break;
+        case 'I':cursor_set_col(&ed->cursor, (int)strspn(buffer_line_text(&ed->buffer, ed->cursor.row), " \t"));insert_mode_enter(ed);break;
         case 'y':ed->pending_key = 'y';break;
         case 'p':paste_line(ed);break;
     }
