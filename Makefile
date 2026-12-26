@@ -7,11 +7,14 @@ OBJS = $(SRCS:.c=.o)
 
 all: $(TARGET)
 
+asan: CFLAGS += -g -fsanitize=address
+asan: clean $(TARGET)
+
 $(TARGET): $(OBJS)
 	$(CC) $(CFLAGS) $(OBJS) -o $(TARGET)
 
 %.o: %.c $(wildcard *.h)
-	$(CC) $(CFLAGS) -c $< -o $@
+	$(CC) $(CFLAGS) -c $< -o $@	
 
 clean:
 	rm -f $(OBJS) $(TARGET) $(TARGET).exe
