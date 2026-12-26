@@ -4,7 +4,7 @@
 #include "editor.h"
 
 #define SCREEN_ROWS 24
-#define SCREEN_COLS 80
+#define SCREEN_COLS 100
 #define SCREEN_TEXT_ROWS (SCREEN_ROWS - 2)
 
 
