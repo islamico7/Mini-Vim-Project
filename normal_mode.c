@@ -52,7 +52,7 @@ void normal_delete_line(Editor *ed) {
     editor_end_change(ed);
 }
 
-void normal_open_line(Editor *ed, int row) {
+void normal_open_line(Editor *ed, int row) { //o,O
     if (editor_begin_change(ed) && buffer_insert_empty_line(&ed->buffer, row)) {
         ed->cursor.row = row;
         cursor_set_col(&ed->cursor, 0);

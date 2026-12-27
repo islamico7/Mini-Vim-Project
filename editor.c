@@ -51,10 +51,10 @@ void editor_set_message(Editor *ed, const char *text) {
 }
 
 bool editor_begin_change(Editor *ed) {
-    if (ed->change_open) {
+    if (ed->change_open) { // in insert mode
         return true;
     }
-    if (!history_begin_change(&ed->history, &ed->buffer, &ed->cursor)) {
+    if (!history_begin_change(&ed->history, &ed->buffer, &ed->cursor)) { //take snapshot 
         return false;
     }
     ed->change_open = true;
