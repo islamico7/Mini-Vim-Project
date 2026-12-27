@@ -11,6 +11,7 @@ void insert_mode_leave(Editor *ed) {
     editor_end_change(ed);
     ed->mode = MODE_NORMAL;
     cursor_move_left(&ed->cursor);
+    cursor_set_col(&ed->cursor, ed->cursor.col);
 }
 
 void insert_mode_handle_key(Editor *ed, int key) {

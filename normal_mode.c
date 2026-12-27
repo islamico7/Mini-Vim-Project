@@ -10,6 +10,7 @@ void normal_delete_char(Editor *ed) {
     int row = ed->cursor.row;
 
     if (buffer_line_length(&ed->buffer, row) == 0) {
+        cursor_set_col(&ed->cursor, ed->cursor.col);
         return;
     }
     if (editor_begin_change(ed) && buffer_delete_char(&ed->buffer, row, ed->cursor.col)) {
