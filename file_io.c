@@ -147,12 +147,21 @@ FileStatus file_save(const char *path, const Buffer *buf){
         fclose(old);
     }
 
-    remove(tmp_path);
+    FILE *exists = fopen(tmp_path, "rb");
+    if (exists != NULL) {
+        fclose(exists);
+        return FILE_ERR_WRITE;
+    }
+
     FILE *f = fopen(tmp_path, "wb");  
     if (f == NULL) {
         return FILE_ERR_WRITE;          
     }
-    for(int i=0 ; i< buffer_line_count(buf) ; i++){
+    int count = buffer_line_count(buf);
+    if (count == 1 && buffer_line_length(buf, 0) == 0){
+        count = 0;
+    }
+    for(int i=0 ; i< count ; i++){
         if(fputs(buffer_line_text(buf, i), f)==EOF){
             fclose(f);
             remove(tmp_path);
@@ -174,7 +183,13 @@ FileStatus file_save(const char *path, const Buffer *buf){
     if (rename(tmp_path, path) != 0) { 
         char bak_path[512];
         snprintf(bak_path, sizeof bak_path, "%s.bak", path);
-        remove(bak_path);
+        
+        FILE *bak = fopen(bak_path, "rb");
+        if (bak != NULL) {
+            fclose(bak);
+            remove(tmp_path);
+            return FILE_ERR_WRITE;
+        }
 
         if (rename(path, bak_path) != 0) {
             remove(tmp_path);
