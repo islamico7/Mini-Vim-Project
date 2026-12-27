@@ -71,12 +71,14 @@ static void draw_status_bar(const Editor *ed)
     {
         file_name = ed->filename;       
     }
-    else
-    {
-        file_name = "[NO NAME]";
-    }
     
-    printf("%s File name:%s row:%d col:%d\n",mode_name,file_name,ed->cursor.row+1,ed->cursor.col+1);    
+    char pending = ' ';
+    if (ed->pending_key != 0)
+    {
+        pending = (char)ed->pending_key;
+    }
+
+    printf("%s File name:%s row:%d col:%d %c\n",mode_name,file_name,ed->cursor.row+1,ed->cursor.col+1,pending);
      
 }
 
