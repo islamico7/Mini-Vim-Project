@@ -21,6 +21,7 @@ typedef struct {
     Line *lines;
     int count;       /* always >= 1: an empty file is ONE empty line */
     int capacity;    /* number of Line slots allocated */
+    bool empty; 
 } Buffer;
 
 /* ---- Lifetime ---- */

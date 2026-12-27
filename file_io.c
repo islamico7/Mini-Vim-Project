@@ -158,7 +158,7 @@ FileStatus file_save(const char *path, const Buffer *buf){
         return FILE_ERR_WRITE;          
     }
     int count = buffer_line_count(buf);
-    if (count == 1 && buffer_line_length(buf, 0) == 0){
+    if (buf->empty){
         count = 0;
     }
     for(int i=0 ; i< count ; i++){
