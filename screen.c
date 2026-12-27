@@ -50,22 +50,6 @@ static void draw_text_rows(const Editor *ed)
     screen_row++;
     }
 }
-/*static void draw_text_rows(const Editor *ed)
-{
-    for(int i=0;i<SCREEN_TEXT_ROWS;i++)
-    {
-        int row =ed->scroll_row+i;
-        if(row < buffer_line_count(&ed->buffer))
-        {
-            printf("%.*s\n",SCREEN_COLS,buffer_line_text(&ed->buffer,row));
-        }
-        else
-        {
-            printf("~\n");
-        }
-    }
-} 
-*/
 
 static void draw_status_bar(const Editor *ed)
 {
