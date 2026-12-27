@@ -31,6 +31,7 @@ bool buffer_init(Buffer *buf){
     buf->lines[0].text[0] = '\0';
     buf->lines[0].length = 0;
 
+    buf->empty = true;
     return true;
 }
 
@@ -93,6 +94,7 @@ bool buffer_insert_char(Buffer *buf, int row, int col, char c){
     memmove(line->text+col+1 , line->text+col , (size_t)(line->length-col+1));
     line->text[col]=c;
     line->length++;
+    buf->empty = false;
     return true;
 }
 
@@ -147,6 +149,7 @@ bool buffer_split_line(Buffer *buf, int row, int col){
     cur->length = col;
 
     buf->count++;
+    buf->empty = false;
     return true;
 }
 
@@ -210,6 +213,7 @@ bool buffer_insert_empty_line(Buffer *buf, int row){
     buf->lines[row].length=0;
     buf->lines[row].capacity=16;
     buf->count++;
+    buf->empty = false;
     return true;
 }
 
@@ -220,6 +224,7 @@ bool buffer_delete_line(Buffer *buf, int row){
     if(buf->count == 1){
         buf->lines[0].text[0] = '\0';
         buf->lines[0].length = 0;
+        buf->empty = true; 
         return true;
     }
     free(buf->lines[row].text);
@@ -250,6 +255,7 @@ bool buffer_set_line(Buffer *buf, int row, const char *text, int length){
     memcpy(buf->lines[row].text,text,(size_t)(length));
     buf->lines[row].text[length]='\0';
     buf->lines[row].length =length;
+    buf->empty = false;
     return true;
 }
 
@@ -282,6 +288,7 @@ bool buffer_append_line(Buffer *buf, const char *text, int length){
     buf->lines[buf->count].text[length]='\0';
     buf->lines[buf->count].length=length;
     buf->count++;
+    buf->empty = false;
     return true;
 }
 
@@ -316,5 +323,6 @@ bool buffer_clone(const Buffer *src, Buffer *dst){
     }
     dst->capacity = count_lines;
     dst->count=src->count;
+    dst->empty = src->empty;
     return true;
 }
